@@ -40,6 +40,10 @@ struct InboxScreen: View {
             model.askingStopAll = false
             return .handled
         }
+        .onKeyPress("k") {
+            if let sender = model.selected, !model.askingStopAll { model.toggleKeep(sender) }
+            return .handled
+        }
         .onAppear { focused = true }
     }
 }
@@ -52,10 +56,17 @@ struct SoftKeys: View {
         let sender = model.selected
         let targets = model.stopAllTargets.count
         HStack(spacing: 12) {
-            Text("↑↓ pick  ←→ folders  ⏎ stop")
-                .font(.pixelSmall)
-                .foregroundStyle(Palette.inkSoft)
-                .frame(maxWidth: .infinity, alignment: .leading)
+            HStack(spacing: 14) {
+                Button(sender.map { model.kept.contains($0.id) } == true ? "Unkeep" : "Keep") {
+                    if let sender { model.toggleKeep(sender) }
+                }
+                .buttonStyle(LCDButtonStyle())
+                .disabled(sender == nil)
+                Text("↑↓ pick  ←→ folders\n⏎ stop  K keep")
+                    .font(.pixelSmall)
+                    .foregroundStyle(Palette.inkSoft)
+            }
+            .frame(maxWidth: .infinity, alignment: .leading)
 
             Button(stopTitle(sender)) {
                 if let sender { Task { await model.stop(sender) } }

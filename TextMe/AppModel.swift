@@ -29,6 +29,9 @@ final class AppModel {
     var progress: (done: Int, total: Int)?
 
     let demo = UserDefaults.standard.bool(forKey: "demo")
+    var kept: Set<String> = [] {
+        didSet { if !demo { UserDefaults.standard.set(Array(kept), forKey: "kept") } }
+    }
     private var db: MessagesDB?
     private var messenger: Messenger = MessagesApp()
     private var requested: [String: Date] = [:]
@@ -38,6 +41,10 @@ final class AppModel {
 
     static var isTesting: Bool {
         ProcessInfo.processInfo.environment.keys.contains { $0.hasPrefix("XCTest") }
+    }
+
+    init() {
+        if !demo { kept = Set(UserDefaults.standard.stringArray(forKey: "kept") ?? []) }
     }
 
     func start() async {
@@ -166,7 +173,15 @@ final class AppModel {
 
     // MARK: Folders
 
+    // Kept senders are ones you want to hear from. They stay out of every other folder and Stop all.
+    func toggleKeep(_ sender: Sender) {
+        let index = visible.firstIndex { $0.id == sender.id }
+        if kept.contains(sender.id) { kept.remove(sender.id) } else { kept.insert(sender.id) }
+        keepSelection(near: index)
+    }
+
     func folder(of sender: Sender) -> Folder {
+        if kept.contains(sender.id) { return .kept }
         if sender.isStopped { return .stopped }
         return sender.group == .ads ? .ads : .alerts
     }
