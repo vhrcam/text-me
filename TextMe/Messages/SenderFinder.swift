@@ -173,7 +173,7 @@ enum SenderFinder {
 
     private static let codePattern = regex(
         #"\b(verification|verify|one[- ]time|passcode|security code|login code|sign[- ]in code|authentication|2fa|otp|confirmation code|access code)\b"#
-        + #"|\b(is your|your)\b[^.\n]{0,30}\bcode\b|\bcode\s*(is|:)\s*\d{4,8}\b|\b\d{4,8}\b\s+is your\b"#
+        + #"|\bcode\s*(is|:)\s*\d{4,8}\b|\b\d{4,8}\b\s+is your\b"#
     )
 
     private static let alertPattern = regex(
