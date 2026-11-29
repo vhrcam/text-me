@@ -20,7 +20,7 @@ struct SenderDetail: View {
                 .padding(.top, 18)
                 .padding(.bottom, 14)
 
-                StatusBox(sender: sender)
+                StatusBox(sender: sender, sending: model.sending.contains(sender.id), problem: model.problems[sender.id])
                     .padding(.horizontal, 20)
                     .padding(.bottom, 16)
 
@@ -65,6 +65,8 @@ struct SenderDetail: View {
 
 struct StatusBox: View {
     let sender: Sender
+    var sending = false
+    var problem: String?
 
     var body: some View {
         HStack(alignment: .top, spacing: 10) {
@@ -81,27 +83,30 @@ struct StatusBox: View {
     }
 
     private var icon: PixelIcon {
+        if problem != nil { return .alert }
         switch sender.status {
-        case .sent, .unsubscribed: .check
-        case .stillTexting, .notSent: .alert
-        case .notStopped: .envelope
+        case .sent, .unsubscribed: return .check
+        case .stillTexting, .notSent: return .alert
+        case .notStopped: return .envelope
         }
     }
 
     private var message: String {
+        if sending { return "Sending STOP through Messages…" }
+        if let problem { return problem }
         switch sender.status {
         case .notStopped where sender.group == .alerts:
-            "Not stopped. This one sends alerts or codes, so Stop all skips it. Only stop it if you're sure."
+            return "Not stopped. This one sends alerts or codes, so Stop all skips it. Only stop it if you're sure."
         case .notStopped:
-            "Not stopped yet."
+            return "Not stopped yet."
         case .sent(let date):
-            "STOP sent \(Dates.full(date)). Waiting for their reply."
+            return "STOP sent \(Dates.full(date)). Waiting for their reply."
         case .unsubscribed(let date, _):
-            "Unsubscribed. They replied \(Dates.full(date))."
+            return "Unsubscribed. They replied \(Dates.full(date))."
         case .stillTexting(let date):
-            "Still texting after your STOP. Last text \(Dates.full(date)). Try sending STOP again."
+            return "Still texting after your STOP. Last text \(Dates.full(date)). Try sending STOP again."
         case .notSent(let date):
-            "STOP didn't send (\(Dates.full(date))). Keep your iPhone nearby with Text Message Forwarding on for this Mac, then try again."
+            return "STOP didn't send (\(Dates.full(date))). Keep your iPhone nearby with Text Message Forwarding on for this Mac, then try again."
         }
     }
 }

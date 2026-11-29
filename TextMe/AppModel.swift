@@ -23,10 +23,15 @@ final class AppModel {
     var search = "" { didSet { keepSelection(near: 0) } }
     var selectedID: String?
     var lastScan: Date?
+    var sending: Set<String> = []
+    var problems: [String: String] = [:]
+    var askingStopAll = false
+    var progress: (done: Int, total: Int)?
 
     let demo = UserDefaults.standard.bool(forKey: "demo")
     private var db: MessagesDB?
-    private var demoDB: FixtureDB?
+    private var messenger: Messenger = MessagesApp()
+    private var requested: [String: Date] = [:]
     private var lastVersion: Int64 = 0
     private var scanning = false
     private var watcher: Task<Void, Never>?
@@ -41,7 +46,7 @@ final class AppModel {
             let path: String
             if demo {
                 let fixture = try DemoData.makeDatabase()
-                demoDB = fixture
+                messenger = DemoMessenger(db: fixture)
                 path = fixture.path
             } else {
                 path = MessagesDB.defaultPath
@@ -54,6 +59,7 @@ final class AppModel {
             #if DEBUG
             if let name = UserDefaults.standard.string(forKey: "folder"), let folder = Folder(rawValue: name) { open(folder) }
             if let id = UserDefaults.standard.string(forKey: "select") { selectedID = id }
+            askingStopAll = UserDefaults.standard.bool(forKey: "confirm")
             #endif
         } catch MessagesAccess.denied {
             phase = .needsAccess
@@ -74,6 +80,7 @@ final class AppModel {
             let index = visible.firstIndex { $0.id == selectedID }
             senders = found
             lastScan = Date()
+            clearFinishedSends()
             phase = raw.isEmpty ? .noTexts : .ready
             keepSelection(near: index)
         } catch {
@@ -99,6 +106,62 @@ final class AppModel {
         guard version != lastVersion else { return }
         lastVersion = version
         await scan()
+    }
+
+    // MARK: STOP
+
+    @discardableResult
+    func stop(_ sender: Sender) async -> Bool {
+        guard !sending.contains(sender.id) else { return true }
+        sending.insert(sender.id)
+        problems[sender.id] = nil
+        requested[sender.id] = Date()
+        do {
+            try await messenger.send("STOP", to: sender)
+        } catch {
+            sending.remove(sender.id)
+            requested[sender.id] = nil
+            problems[sender.id] = error.localizedDescription
+            return false
+        }
+        // The watcher sees the STOP land in the database. If it never shows up, say so.
+        Task { [weak self] in
+            try? await Task.sleep(for: .seconds(30))
+            guard let self, self.sending.contains(sender.id) else { return }
+            self.sending.remove(sender.id)
+            self.problems[sender.id] = "Messages never showed the STOP. Open Messages on this Mac to check it."
+        }
+        return true
+    }
+
+    // Stop all only covers the Ads folder, so senders of codes and alerts are never included.
+    var stopAllTargets: [Sender] {
+        guard folder == .ads else { return [] }
+        return visible.filter { !sending.contains($0.id) }
+    }
+
+    func stopAll() async {
+        askingStopAll = false
+        let targets = stopAllTargets
+        for (index, sender) in targets.enumerated() {
+            progress = (index, targets.count)
+            guard await stop(sender) else { break }
+            if index < targets.count - 1 { try? await Task.sleep(for: .seconds(1.5)) }
+        }
+        progress = nil
+    }
+
+    private func clearFinishedSends() {
+        for sender in senders {
+            guard let asked = requested[sender.id] else { continue }
+            let landed = sender.texts.contains {
+                $0.fromMe && $0.date >= asked.addingTimeInterval(-10) && SenderFinder.isStopWord($0.body)
+            }
+            if landed {
+                requested[sender.id] = nil
+                sending.remove(sender.id)
+            }
+        }
     }
 
     // MARK: Folders

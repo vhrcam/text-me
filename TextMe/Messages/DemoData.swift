@@ -6,7 +6,7 @@ enum DemoData {
         FileManager.default.temporaryDirectory.appendingPathComponent("text-me-demo/chat.db").path
     }
 
-    static func makeDatabase(now: Date = Date()) throws -> FixtureDB {
+    static func makeDatabase(at path: String = DemoData.path, now: Date = Date()) throws -> FixtureDB {
         try FileManager.default.createDirectory(atPath: (path as NSString).deletingLastPathComponent, withIntermediateDirectories: true)
         let db = try FixtureDB(path: path)
 

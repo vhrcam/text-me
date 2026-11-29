@@ -15,6 +15,11 @@ struct InboxScreen: View {
                 PixelRule(vertical: true)
                 SenderDetail()
             }
+            PixelRule()
+            SoftKeys()
+        }
+        .overlay {
+            if model.askingStopAll { StopAllConfirm() }
         }
         .focusable()
         .focused($focused)
@@ -23,7 +28,91 @@ struct InboxScreen: View {
         .onKeyPress(.downArrow) { model.move(1); return .handled }
         .onKeyPress(.leftArrow) { model.switchFolder(-1); return .handled }
         .onKeyPress(.rightArrow) { model.switchFolder(1); return .handled }
+        .onKeyPress(.return) {
+            if model.askingStopAll {
+                Task { await model.stopAll() }
+            } else if let sender = model.selected {
+                Task { await model.stop(sender) }
+            }
+            return .handled
+        }
+        .onKeyPress(.escape) {
+            model.askingStopAll = false
+            return .handled
+        }
         .onAppear { focused = true }
+    }
+}
+
+// The three buttons under the screen, like the soft keys on an old phone.
+struct SoftKeys: View {
+    @Environment(AppModel.self) private var model
+
+    var body: some View {
+        let sender = model.selected
+        let targets = model.stopAllTargets.count
+        HStack(spacing: 12) {
+            Text("↑↓ pick  ←→ folders  ⏎ stop")
+                .font(.pixelSmall)
+                .foregroundStyle(Palette.inkSoft)
+                .frame(maxWidth: .infinity, alignment: .leading)
+
+            Button(stopTitle(sender)) {
+                if let sender { Task { await model.stop(sender) } }
+            }
+            .buttonStyle(LCDButtonStyle(primary: true))
+            .disabled(sender == nil || model.sending.contains(sender?.id ?? ""))
+
+            HStack {
+                if targets > 1 {
+                    Button("Stop all \(targets)") { model.askingStopAll = true }
+                        .buttonStyle(LCDButtonStyle())
+                        .disabled(model.progress != nil)
+                }
+            }
+            .frame(maxWidth: .infinity, alignment: .trailing)
+        }
+        .padding(.horizontal, 16)
+        .frame(height: 60)
+    }
+
+    private func stopTitle(_ sender: Sender?) -> String {
+        guard let sender else { return "Send STOP" }
+        if model.sending.contains(sender.id) { return "Sending…" }
+        switch sender.status {
+        case .notStopped: return "Send STOP"
+        case .notSent: return "Try STOP again"
+        default: return "Send STOP again"
+        }
+    }
+}
+
+struct StopAllConfirm: View {
+    @Environment(AppModel.self) private var model
+
+    var body: some View {
+        let count = model.stopAllTargets.count
+        ZStack {
+            Palette.screen.opacity(0.82)
+            VStack(spacing: 18) {
+                Text("Send STOP to \(count) senders?")
+                    .font(.pixelLarge)
+                Text("Each one in Ads gets a text that says STOP, a couple of seconds apart. Alerts and kept senders aren't included.")
+                    .font(.pixelSmall)
+                    .multilineTextAlignment(.center)
+                    .fixedSize(horizontal: false, vertical: true)
+                HStack(spacing: 16) {
+                    Button("No") { model.askingStopAll = false }
+                        .buttonStyle(LCDButtonStyle())
+                    Button("Yes, send") { Task { await model.stopAll() } }
+                        .buttonStyle(LCDButtonStyle(primary: true))
+                }
+            }
+            .padding(28)
+            .frame(width: 480)
+            .background(PixelRect(steps: 3).fill(Palette.screen))
+            .overlay(PixelRect(steps: 3).strokeBorder(Palette.ink, lineWidth: 2))
+        }
     }
 }
 
@@ -44,7 +133,10 @@ struct StatusBar: View {
                     .background(PixelRect().fill(Palette.ink))
             }
             Spacer()
-            if let lastScan = model.lastScan {
+            if let progress = model.progress {
+                Text("Sending STOP \(progress.done + 1)/\(progress.total)")
+                    .font(.pixelSmall)
+            } else if let lastScan = model.lastScan {
                 Text("Checked \(Dates.short(lastScan))")
                     .font(.pixelSmall)
                     .foregroundStyle(Palette.inkSoft)
@@ -100,7 +192,8 @@ struct SenderList: View {
                 ScrollView {
                     LazyVStack(spacing: 2) {
                         ForEach(model.visible) { sender in
-                            SenderRow(sender: sender, selected: sender.id == model.selectedID)
+                            SenderRow(sender: sender, selected: sender.id == model.selectedID,
+                                      sending: model.sending.contains(sender.id), failed: model.problems[sender.id] != nil)
                                 .id(sender.id)
                                 .onTapGesture {
                                     model.selectedID = sender.id
@@ -161,6 +254,8 @@ struct FolderTab: View {
 struct SenderRow: View {
     let sender: Sender
     let selected: Bool
+    var sending = false
+    var failed = false
 
     var body: some View {
         HStack(alignment: .top, spacing: 10) {
@@ -194,19 +289,22 @@ struct SenderRow: View {
     }
 
     private var icon: PixelIcon {
+        if failed { return .alert }
         switch sender.status {
-        case .sent, .unsubscribed: .check
-        case .stillTexting, .notSent: .alert
-        case .notStopped: .envelope
+        case .sent, .unsubscribed: return .check
+        case .stillTexting, .notSent: return .alert
+        case .notStopped: return .envelope
         }
     }
 
     private var note: String? {
+        if sending { return "Sending STOP…" }
+        if failed { return "STOP didn't send" }
         switch sender.status {
-        case .stillTexting: "Still texting after STOP"
-        case .notSent: "STOP didn't send"
-        case .sent: "STOP sent, no reply yet"
-        default: nil
+        case .stillTexting: return "Still texting after STOP"
+        case .notSent: return "STOP didn't send"
+        case .sent: return "STOP sent, no reply yet"
+        default: return nil
         }
     }
 }
