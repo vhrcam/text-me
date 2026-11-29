@@ -44,6 +44,16 @@ struct Sender: Identifiable, Hashable {
     var title: String { name ?? number }
     var latest: SenderText? { texts.last { !$0.fromMe } }
 
+    // The latest text without the "Brand:" it starts with, since the name is already shown.
+    var preview: String {
+        guard let body = latest?.body else { return "" }
+        guard let name else { return body }
+        var rest = Substring(body).drop { $0 == "[" || $0 == " " }
+        guard rest.hasPrefix(name) else { return body }
+        rest = rest.dropFirst(name.count).drop { " :-–—|]".contains($0) }
+        return rest.isEmpty ? body : String(rest)
+    }
+
     var isStopped: Bool {
         switch status {
         case .sent, .unsubscribed: true

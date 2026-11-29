@@ -21,6 +21,7 @@ struct SenderFinderTests {
         ]
         let sender = try #require(SenderFinder.senders(from: texts, now: now).first)
         #expect(sender.name == "Crust & Co")
+        #expect(sender.preview == "Last chance for BOGO pies")
         #expect(sender.kind == .shortCode)
         #expect(sender.group == .ads)
         #expect(sender.received == 3)
