@@ -31,20 +31,25 @@ struct Screen: View {
     @Environment(AppModel.self) private var model
 
     var body: some View {
-        switch model.phase {
-        case .loading:
-            LoadingScreen()
-        case .ready:
-            InboxScreen()
-        case .needsAccess:
-            Text("text me needs Full Disk Access to read your texts.")
-                .font(.pixel)
-        case .noTexts:
-            Text("No texts on this Mac yet.")
-                .font(.pixel)
-        case .broken(let message):
-            Text("Couldn't read your texts: \(message)")
-                .font(.pixel)
+        Group {
+            switch model.phase {
+            case .loading:
+                LoadingScreen()
+            case .ready:
+                InboxScreen()
+            case .needsAccess:
+                AccessScreen()
+            case .noTexts:
+                NoTextsScreen()
+            case .broken(let message):
+                BrokenScreen(message: message)
+            }
+        }
+        // Coming back from System Settings is the moment access usually changes.
+        .onReceive(NotificationCenter.default.publisher(for: NSApplication.didBecomeActiveNotification)) { _ in
+            if model.phase == .needsAccess || model.phase == .noTexts {
+                Task { await model.checkAgain() }
+            }
         }
     }
 }

@@ -27,6 +27,7 @@ final class AppModel {
     var problems: [String: String] = [:]
     var askingStopAll = false
     var progress: (done: Int, total: Int)?
+    var accessChecks = 0
 
     let demo = UserDefaults.standard.bool(forKey: "demo")
     var kept: Set<String> = [] {
@@ -69,12 +70,17 @@ final class AppModel {
             askingStopAll = UserDefaults.standard.bool(forKey: "confirm")
             #endif
         } catch MessagesAccess.denied {
+            accessChecks += 1
             phase = .needsAccess
         } catch MessagesAccess.missing {
             phase = .noTexts
         } catch {
             phase = .broken(describe(error))
         }
+    }
+
+    func checkAgain() async {
+        if db == nil { await start() } else { await scan() }
     }
 
     func scan() async {
