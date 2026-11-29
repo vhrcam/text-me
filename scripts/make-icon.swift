@@ -2,10 +2,10 @@
 // Run from the project folder: swift scripts/make-icon.swift
 import AppKit
 
-let screen = NSColor(srgbRed: 0.776, green: 0.835, blue: 0.639, alpha: 1)
-let ink = NSColor(srgbRed: 0.125, green: 0.173, blue: 0.110, alpha: 1)
-let plastic = NSColor(srgbRed: 0.157, green: 0.165, blue: 0.180, alpha: 1)
-let bezel = NSColor(srgbRed: 0.082, green: 0.086, blue: 0.094, alpha: 1)
+let screen = NSColor(srgbRed: 0.722, green: 0.855, blue: 0.918, alpha: 1)
+let ink = NSColor(srgbRed: 0.055, green: 0.165, blue: 0.247, alpha: 1)
+let plastic = NSColor(srgbRed: 0.106, green: 0.122, blue: 0.145, alpha: 1)
+let bezel = NSColor(srgbRed: 0.051, green: 0.059, blue: 0.071, alpha: 1)
 
 // P plastic, B bezel, L screen, I ink
 var map = Array(repeating: Array(repeating: Character("P"), count: 32), count: 32)
