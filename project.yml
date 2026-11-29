@@ -1,0 +1,33 @@
+name: TextMe
+options:
+  bundleIdPrefix: tot.mgmt
+  deploymentTarget:
+    macOS: "15.0"
+  xcodeVersion: "27.0"
+settings:
+  base:
+    DEVELOPMENT_TEAM: R656WWS92D
+    CODE_SIGN_STYLE: Automatic
+    SWIFT_VERSION: "5.0"
+    MARKETING_VERSION: "1.0"
+    CURRENT_PROJECT_VERSION: "1"
+targets:
+  TextMe:
+    type: application
+    platform: macOS
+    sources:
+      - path: TextMe
+        type: syncedFolder
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: tot.mgmt.TextMe
+        PRODUCT_NAME: text me
+        PRODUCT_MODULE_NAME: TextMe
+        GENERATE_INFOPLIST_FILE: YES
+        INFOPLIST_KEY_CFBundleDisplayName: text me
+        INFOPLIST_KEY_LSApplicationCategoryType: public.app-category.utilities
+        INFOPLIST_KEY_NSAppleEventsUsageDescription: text me sends STOP texts for you through the Messages app.
+        ASSETCATALOG_COMPILER_APPICON_NAME: AppIcon
+        CODE_SIGN_ENTITLEMENTS: Config/TextMe.entitlements
+        ENABLE_HARDENED_RUNTIME: YES
+        COMBINE_HIDPI_IMAGES: YES
