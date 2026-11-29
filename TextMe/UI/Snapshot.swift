@@ -9,8 +9,12 @@ enum Snapshot {
         guard let path = UserDefaults.standard.string(forKey: "snapshot") else { return }
         let delay = max(UserDefaults.standard.double(forKey: "snapshotDelay"), 2)
         Task { @MainActor in
+            // If another copy of the app is open, this one's window can start hidden.
+            try? await Task.sleep(for: .seconds(0.5))
+            let window = NSApp.windows.max { $0.frame.width * $0.frame.height < $1.frame.width * $1.frame.height }
+            window?.orderFrontRegardless()
             try? await Task.sleep(for: .seconds(delay))
-            guard let view = NSApp.windows.first(where: \.isVisible)?.contentView,
+            guard let view = window?.contentView,
                   let rep = view.bitmapImageRepForCachingDisplay(in: view.bounds) else { exit(1) }
             view.cacheDisplay(in: view.bounds, to: rep)
             let image = NSImage(size: view.bounds.size)
