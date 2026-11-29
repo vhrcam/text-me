@@ -65,6 +65,15 @@ actor MessagesDB {
         return sqlite3_column_int64(statement, 0)
     }
 
+    // The newest text's row number. It only changes when a text is added, not when one is marked read.
+    func latestID() -> Int64 {
+        var statement: OpaquePointer?
+        defer { sqlite3_finalize(statement) }
+        guard sqlite3_prepare_v2(db, "SELECT IFNULL(MAX(ROWID), 0) FROM message", -1, &statement, nil) == SQLITE_OK,
+              sqlite3_step(statement) == SQLITE_ROW else { return 0 }
+        return sqlite3_column_int64(statement, 0)
+    }
+
     func load() throws -> [RawText] {
         let columns = columns(of: "message")
         var filters = [

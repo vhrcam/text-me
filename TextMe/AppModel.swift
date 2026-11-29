@@ -37,6 +37,7 @@ final class AppModel {
     private var messenger: Messenger = MessagesApp()
     private var requested: [String: Date] = [:]
     private var lastVersion: Int64 = 0
+    private var lastTextID: Int64 = 0
     private var scanning = false
     private var watcher: Task<Void, Never>?
 
@@ -62,6 +63,7 @@ final class AppModel {
             let db = try MessagesDB(path: path)
             self.db = db
             lastVersion = await db.version()
+            lastTextID = await db.latestID()
             await scan()
             watch()
             #if DEBUG
@@ -118,6 +120,11 @@ final class AppModel {
         let version = await db.version()
         guard version != lastVersion else { return }
         lastVersion = version
+        // Read receipts and other edits also bump the version. Only rescan for new texts,
+        // or for any change while a STOP is still waiting to show up (it can be marked failed).
+        let latest = await db.latestID()
+        guard latest != lastTextID || !requested.isEmpty else { return }
+        lastTextID = latest
         await scan()
     }
 

@@ -66,8 +66,9 @@ struct MessagesDBTests {
         let shop = fixture.addChat("30368")
         let db = try MessagesDB(path: fixture.path)
         let before = await db.version()
-        fixture.addText(chat: shop, "New arrivals", date: Date())
+        let id = fixture.addText(chat: shop, "New arrivals", date: Date())
         #expect(await db.version() != before)
+        #expect(await db.latestID() == id)
     }
 
     @Test func reportsMissingDatabase() {
