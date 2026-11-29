@@ -1,13 +1,13 @@
 import SwiftUI
 
 enum Palette {
-    static let screen = Color(red: 0.776, green: 0.835, blue: 0.639)   // backlit LCD #C6D5A3
-    static let ink = Color(red: 0.125, green: 0.173, blue: 0.110)      // LCD pixels #202C1C
+    static let screen = Color(red: 0.722, green: 0.855, blue: 0.918)   // blue-backlit LCD #B8DAEA
+    static let ink = Color(red: 0.055, green: 0.165, blue: 0.247)      // LCD pixels #0E2A3F
     static let inkSoft = ink.opacity(0.6)
     static let ghost = ink.opacity(0.13)                               // the faint shadow real LCD pixels cast
-    static let plastic = Color(red: 0.157, green: 0.165, blue: 0.180)  // phone body #282A2E
-    static let bezel = Color(red: 0.082, green: 0.086, blue: 0.094)    // screen frame #151618
-    static let print = Color(red: 0.56, green: 0.58, blue: 0.62)       // logo printed on the body
+    static let plastic = Color(red: 0.106, green: 0.122, blue: 0.145)  // phone body #1B1F25
+    static let bezel = Color(red: 0.051, green: 0.059, blue: 0.071)    // screen frame #0D0F12
+    static let print = Color(red: 0.557, green: 0.600, blue: 0.651)    // logo printed on the body #8E99A6
 }
 
 enum Dates {
