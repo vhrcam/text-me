@@ -4,9 +4,14 @@ import SwiftUI
 struct TextMeApp: App {
     @NSApplicationDelegateAdaptor(AppDelegate.self) private var appDelegate
 
+    init() {
+        Fonts.register()
+    }
+
     var body: some Scene {
         Window("text me", id: "main") {
             Text("text me")
+                .font(.pixelLarge)
                 .frame(minWidth: 940, minHeight: 640)
         }
         .windowStyle(.hiddenTitleBar)
