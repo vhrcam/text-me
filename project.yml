@@ -31,3 +31,20 @@ targets:
         CODE_SIGN_ENTITLEMENTS: Config/TextMe.entitlements
         ENABLE_HARDENED_RUNTIME: YES
         COMBINE_HIDPI_IMAGES: YES
+    scheme:
+      testTargets:
+        - TextMeTests
+  TextMeTests:
+    type: bundle.unit-test
+    platform: macOS
+    sources:
+      - path: TextMeTests
+        type: syncedFolder
+    dependencies:
+      - target: TextMe
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: tot.mgmt.TextMeTests
+        GENERATE_INFOPLIST_FILE: YES
+        TEST_HOST: "$(BUILT_PRODUCTS_DIR)/text me.app/Contents/MacOS/text me"
+        BUNDLE_LOADER: "$(TEST_HOST)"

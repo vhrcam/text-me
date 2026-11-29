@@ -6,8 +6,19 @@
 	objectVersion = 77;
 	objects = {
 
+/* Begin PBXContainerItemProxy section */
+		F38FADD633802442B45C40C5 /* PBXContainerItemProxy */ = {
+			isa = PBXContainerItemProxy;
+			containerPortal = AEBD73FEB080E2B3CD341C55 /* Project object */;
+			proxyType = 1;
+			remoteGlobalIDString = D7B923431D25143E789F41AA;
+			remoteInfo = TextMe;
+		};
+/* End PBXContainerItemProxy section */
+
 /* Begin PBXFileReference section */
 		50C8D1C0FF68FFA9652969B3 /* TextMe.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = TextMe.app; sourceTree = BUILT_PRODUCTS_DIR; };
+		952F1F263B99F21DC0FECAA7 /* TextMeTests.xctest */ = {isa = PBXFileReference; explicitFileType = wrapper.cfbundle; includeInIndex = 0; path = TextMeTests.xctest; sourceTree = BUILT_PRODUCTS_DIR; };
 /* End PBXFileReference section */
 
 /* Begin PBXFileSystemSynchronizedRootGroup section */
@@ -20,6 +31,15 @@
 			path = TextMe;
 			sourceTree = "<group>";
 		};
+		441FA1365C6ED349764ED429 /* TextMeTests */ = {
+			isa = PBXFileSystemSynchronizedRootGroup;
+			explicitFileTypes = {
+			};
+			explicitFolders = (
+			);
+			path = TextMeTests;
+			sourceTree = "<group>";
+		};
 /* End PBXFileSystemSynchronizedRootGroup section */
 
 /* Begin PBXGroup section */
@@ -27,6 +47,7 @@
 			isa = PBXGroup;
 			children = (
 				134031846CD35D40F1140E72 /* TextMe */,
+				441FA1365C6ED349764ED429 /* TextMeTests */,
 				F39282FFE73D4204C343A64B /* Products */,
 			);
 			sourceTree = "<group>";
@@ -35,6 +56,7 @@
 			isa = PBXGroup;
 			children = (
 				50C8D1C0FF68FFA9652969B3 /* TextMe.app */,
+				952F1F263B99F21DC0FECAA7 /* TextMeTests.xctest */,
 			);
 			name = Products;
 			sourceTree = "<group>";
@@ -42,6 +64,28 @@
 /* End PBXGroup section */
 
 /* Begin PBXNativeTarget section */
+		836C7BA70C7F3C3273FBB238 /* TextMeTests */ = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = 2596441AAD84158EB7CEF32B /* Build configuration list for PBXNativeTarget "TextMeTests" */;
+			buildPhases = (
+				142DD621AA35F29DCA01A2F9 /* Sources */,
+				C2E9882E958DD49B20C5CBDD /* Resources */,
+			);
+			buildRules = (
+			);
+			dependencies = (
+				71A08E8F708F71795F37D975 /* PBXTargetDependency */,
+			);
+			fileSystemSynchronizedGroups = (
+				441FA1365C6ED349764ED429 /* TextMeTests */,
+			);
+			name = TextMeTests;
+			packageProductDependencies = (
+			);
+			productName = TextMeTests;
+			productReference = 952F1F263B99F21DC0FECAA7 /* TextMeTests.xctest */;
+			productType = "com.apple.product-type.bundle.unit-test";
+		};
 		D7B923431D25143E789F41AA /* TextMe */ = {
 			isa = PBXNativeTarget;
 			buildConfigurationList = 142C184FF78AB9DB32D8EB84 /* Build configuration list for PBXNativeTarget "TextMe" */;
@@ -72,6 +116,10 @@
 				BuildIndependentTargetsInParallel = YES;
 				LastUpgradeCheck = 2700;
 				TargetAttributes = {
+					836C7BA70C7F3C3273FBB238 = {
+						DevelopmentTeam = R656WWS92D;
+						ProvisioningStyle = Automatic;
+					};
 					D7B923431D25143E789F41AA = {
 						DevelopmentTeam = R656WWS92D;
 						ProvisioningStyle = Automatic;
@@ -93,6 +141,7 @@
 			projectRoot = "";
 			targets = (
 				D7B923431D25143E789F41AA /* TextMe */,
+				836C7BA70C7F3C3273FBB238 /* TextMeTests */,
 			);
 		};
 /* End PBXProject section */
@@ -105,9 +154,23 @@
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
+		C2E9882E958DD49B20C5CBDD /* Resources */ = {
+			isa = PBXResourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
 /* End PBXResourcesBuildPhase section */
 
 /* Begin PBXSourcesBuildPhase section */
+		142DD621AA35F29DCA01A2F9 /* Sources */ = {
+			isa = PBXSourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
 		36C2883BA96FD1AC2401C400 /* Sources */ = {
 			isa = PBXSourcesBuildPhase;
 			buildActionMask = 2147483647;
@@ -117,7 +180,32 @@
 		};
 /* End PBXSourcesBuildPhase section */
 
+/* Begin PBXTargetDependency section */
+		71A08E8F708F71795F37D975 /* PBXTargetDependency */ = {
+			isa = PBXTargetDependency;
+			target = D7B923431D25143E789F41AA /* TextMe */;
+			targetProxy = F38FADD633802442B45C40C5 /* PBXContainerItemProxy */;
+		};
+/* End PBXTargetDependency section */
+
 /* Begin XCBuildConfiguration section */
+		24B014B164A025366978A3BB /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				BUNDLE_LOADER = "$(TEST_HOST)";
+				COMBINE_HIDPI_IMAGES = YES;
+				GENERATE_INFOPLIST_FILE = YES;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/../Frameworks",
+					"@loader_path/../Frameworks",
+				);
+				PRODUCT_BUNDLE_IDENTIFIER = tot.mgmt.TextMeTests;
+				SDKROOT = macosx;
+				TEST_HOST = "$(BUILT_PRODUCTS_DIR)/text me.app/Contents/MacOS/text me";
+			};
+			name = Release;
+		};
 		532ECF44E59F67BCDCE6B798 /* Debug */ = {
 			isa = XCBuildConfiguration;
 			buildSettings = {
@@ -289,6 +377,23 @@
 			};
 			name = Release;
 		};
+		F576FEC3F05C108E775DF41E /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				BUNDLE_LOADER = "$(TEST_HOST)";
+				COMBINE_HIDPI_IMAGES = YES;
+				GENERATE_INFOPLIST_FILE = YES;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/../Frameworks",
+					"@loader_path/../Frameworks",
+				);
+				PRODUCT_BUNDLE_IDENTIFIER = tot.mgmt.TextMeTests;
+				SDKROOT = macosx;
+				TEST_HOST = "$(BUILT_PRODUCTS_DIR)/text me.app/Contents/MacOS/text me";
+			};
+			name = Debug;
+		};
 /* End XCBuildConfiguration section */
 
 /* Begin XCConfigurationList section */
@@ -297,6 +402,15 @@
 			buildConfigurations = (
 				532ECF44E59F67BCDCE6B798 /* Debug */,
 				BBB36771315FAF6182586520 /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Debug;
+		};
+		2596441AAD84158EB7CEF32B /* Build configuration list for PBXNativeTarget "TextMeTests" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				F576FEC3F05C108E775DF41E /* Debug */,
+				24B014B164A025366978A3BB /* Release */,
 			);
 			defaultConfigurationIsVisible = 0;
 			defaultConfigurationName = Debug;
