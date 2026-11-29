@@ -27,6 +27,9 @@ final class AppModel {
     let demo = UserDefaults.standard.bool(forKey: "demo")
     private var db: MessagesDB?
     private var demoDB: FixtureDB?
+    private var lastVersion: Int64 = 0
+    private var scanning = false
+    private var watcher: Task<Void, Never>?
 
     static var isTesting: Bool {
         ProcessInfo.processInfo.environment.keys.contains { $0.hasPrefix("XCTest") }
@@ -43,8 +46,11 @@ final class AppModel {
             } else {
                 path = MessagesDB.defaultPath
             }
-            db = try MessagesDB(path: path)
+            let db = try MessagesDB(path: path)
+            self.db = db
+            lastVersion = await db.version()
             await scan()
+            watch()
             #if DEBUG
             if let name = UserDefaults.standard.string(forKey: "folder"), let folder = Folder(rawValue: name) { open(folder) }
             if let id = UserDefaults.standard.string(forKey: "select") { selectedID = id }
@@ -59,7 +65,9 @@ final class AppModel {
     }
 
     func scan() async {
-        guard let db else { return }
+        guard let db, !scanning else { return }
+        scanning = true
+        defer { scanning = false }
         do {
             let raw = try await db.load()
             let found = await Task.detached(priority: .userInitiated) { SenderFinder.senders(from: raw) }.value
@@ -71,6 +79,26 @@ final class AppModel {
         } catch {
             phase = .broken(describe(error))
         }
+    }
+
+    // Messages bumps the database version on every write, so a cheap check every
+    // couple of seconds catches new texts and replies to a STOP.
+    private func watch() {
+        watcher?.cancel()
+        watcher = Task { [weak self] in
+            while !Task.isCancelled {
+                try? await Task.sleep(for: .seconds(2))
+                await self?.checkForChanges()
+            }
+        }
+    }
+
+    private func checkForChanges() async {
+        guard let db, !scanning else { return }
+        let version = await db.version()
+        guard version != lastVersion else { return }
+        lastVersion = version
+        await scan()
     }
 
     // MARK: Folders
