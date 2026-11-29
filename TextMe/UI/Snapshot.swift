@@ -7,8 +7,9 @@ import AppKit
 enum Snapshot {
     static func takeIfAsked() {
         guard let path = UserDefaults.standard.string(forKey: "snapshot") else { return }
+        let delay = max(UserDefaults.standard.double(forKey: "snapshotDelay"), 2)
         Task { @MainActor in
-            try? await Task.sleep(for: .seconds(2))
+            try? await Task.sleep(for: .seconds(delay))
             guard let view = NSApp.windows.first(where: \.isVisible)?.contentView,
                   let rep = view.bitmapImageRepForCachingDisplay(in: view.bounds) else { exit(1) }
             view.cacheDisplay(in: view.bounds, to: rep)
